@@ -172,3 +172,8 @@ Thumbs.db
 *.swp
 *~
 
+# Local assignment & report PDFs
+/main.pdf
+/SA_CC_hk261_Assignment_M1.pdf
+/SA_CC_hk261_Assignment_M2.pdf
+

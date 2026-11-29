@@ -8,7 +8,7 @@ Do not invent parallel instruction files. Tool-specific stubs must only say: fol
 
 1. Read this file.
 2. For Java under `backend/`: also read [docs/rules/backend.md](docs/rules/backend.md) and answer every **Agent pre-flight** question there **before** writing or editing code.
-3. Enforce `controller → service → domain ← repository` under `com.tmc.aac.features.<feature>` and apply SOLID as in that doc.
+3. Enforce Clean Architecture inward dependencies (`infrastructure → application/port → domain`) under `com.tmc.aac.{attendance,shift,gate,identity,reporting,hrsync,infrastructure,shared}` and apply SOLID as in that doc.
 4. For frontend: follow [docs/rules/frontend.md](docs/rules/frontend.md).
 5. For architecture: [docs/architecture/README.md](docs/architecture/README.md) and `docs/adr/`.
 6. After backend changes: run `backend/mvnw -B test` (Windows: `backend/mvnw.cmd -B test`).
