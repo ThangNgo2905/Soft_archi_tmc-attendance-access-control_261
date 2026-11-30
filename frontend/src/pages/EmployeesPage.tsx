@@ -1,11 +1,21 @@
-import { ComingSoon } from '../components/common/ComingSoon'
 import { PageHeader } from '../components/common/PageHeader'
+import { EmployeeTable } from '../features/employees/EmployeeTable'
+import { useEmployees } from '../features/employees/useEmployees'
 
 export function EmployeesPage() {
+  const employeesQuery = useEmployees()
+
   return (
     <>
-      <PageHeader title="Employees" subtitle="User and QR code management" />
-      <ComingSoon area="Employees / QR lifecycle" actors="HR staff, System administrator" />
+      <PageHeader
+        title="Employees"
+        subtitle="Employee identity directory across Binh Duong & Long An"
+      />
+      <EmployeeTable
+        employees={employeesQuery.data?.data ?? []}
+        isLoading={employeesQuery.isLoading}
+        error={employeesQuery.error}
+      />
     </>
   )
 }

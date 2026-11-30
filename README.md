@@ -4,7 +4,7 @@ QR code-based Attendance and Access Control System for TMC Manufacturing (course
 
 ## Tech stack
 
-- **Backend:** Java 17, Spring Boot, PostgreSQL, Flyway, classic layered architecture (`com.tmc.aac`)
+- **Backend:** Java 17, Spring Boot 4, PostgreSQL, Flyway, Clean Architecture / Ports & Adapters modular monolith (`com.tmc.aac`)
 - **Frontend:** TypeScript, React, Vite, MUI
 - **Ops:** Docker Compose
 - **Mocks:** HR/Payroll + Turnstile APIs (`mock-servers/`)
@@ -76,9 +76,4 @@ cd frontend && npm install && npm run dev
 
 ## Scope note
 
-The independent **Edge Kiosk & Scanner demo** now lives in [`edge-kiosk/`](edge-kiosk/README.md).
-Run `docker compose -f docker-compose.edge.yml up --build -d` for the kiosk and
-simulated Core/Registry/Turnstile, without starting the central stack. The existing
-backend remains a scaffold; the demo does not implement Core ingestion.
-
-This repository currently scaffolds **structure and docs**. Core domain features (QR, gate unlock, RBAC) are implemented in later increments. See [ADR 0002](docs/adr/0002-auth-deferred.md) for deferred auth.
+Milestone 2 implements the core attendance domain: Dynamic HMAC-SHA256 QR token issuance/verification, shift and anti-passback validation, transactional PostgreSQL persistence before turnstile unlock, offline Store-and-Forward sync (`SYNCED_OFFLINE`), and Edge Kiosk Core ingestion (`cache`, `events/batch`, `heartbeat`). Authentication/RBAC remains deferred per [ADR 0002](docs/adr/0002-auth-deferred.md), and scheduled monthly reporting/HR batch export remain scaffolded (`501 Not Implemented`).

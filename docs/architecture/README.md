@@ -6,7 +6,7 @@ QR code-based **Attendance and Access Control (AAC)** system for TMC Manufacturi
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Java 17, Spring Boot, JPA, PostgreSQL, Flyway |
+| Backend | Java 17, Spring Boot 4, Modular Monolith (Clean Architecture / Ports & Adapters), JPA, PostgreSQL, Flyway |
 | Frontend | TypeScript, React, Vite, MUI |
 | Infra | Docker Compose, Redis (reserved) |
 | External | HR/Payroll API, Turnstile Controller API (mocked in `mock-servers/`) |
@@ -39,27 +39,26 @@ Actors interact via the web portal (and future mobile). Gate scanners trigger at
 
 | Container | Role |
 |-----------|------|
-| `frontend` | SPA (React + MUI): admin/HR/reporting UI, employee QR display stub |
-| `backend` | Spring Boot REST API: layered monolith (`com.tmc.aac`) |
+| `frontend` | SPA (React + MUI): admin/HR/reporting UI, employee QR display & attendance monitor |
+| `backend` | Spring Boot REST API: Clean Architecture modular monolith (`com.tmc.aac`) |
 | `postgres` | Primary persistence |
-| `redis` | Reserved (sessions/cache in later increments) |
+| `redis` | Reserved (sessions/cache/realtime headcount in later increments) |
 | `mock-servers` | Stand-in for HR sync and turnstile unlock APIs |
 
 ## Backend components (C4 Level 3)
 
-Classic layered packages under `com.tmc.aac.features` (`user`, `gate`, `attendance`, `reporting`, `integration`):
+Modular Clean Architecture / Ports & Adapters under `com.tmc.aac`:
 
-- **Controller** — REST controllers, request/response DTOs  
-- **Service** — use-case services  
-- **Domain** — entities, domain services  
-- **Repository** — persistence/query ports and adapters (JPA, in-memory, HTTP clients)  
+- **`attendance`** — check-in orchestration (`CheckInUseCase`), query projection (`AttendanceQueryService`), Edge batch sync (`EdgeKioskSyncService`, `EdgeKioskCacheService`), and policies (`AntiPassbackPolicy`, `OfflineSyncTimestampPolicy`)
+- **`identity`** — employee directory (`EmployeeService`), dynamic HMAC-SHA256 QR verification & issuance (`QrVerifier`, `QrTokenIssuanceService`)
+- **`gate`** — gate directory (`GateService`), lane heartbeats (`EdgeKioskHeartbeatService`), and segregated turnstile ports (`ITurnstileCommandPort`, `ITurnstileStatusPort`)
+- **`shift`** — shift window validation (`ShiftPolicy`)
+- **`hrsync`** — HR/Payroll integration (`HrSyncService`, `IHrSyncPort`)
+- **`reporting`** — monthly report scaffold (`ReportingService`)
+- **`infrastructure`** — outermost ring (`config` including `DomainPolicyConfig`, `web` controllers/DTOs, `persistence` PostgreSQL + InMemory adapters, `adapter` HTTP clients)
+- **`shared`** — framework- and module-independent `ApiResponse<T>` and domain exceptions
 
-Cross-cutting:
-
-- **`configuration`** — Spring `@Configuration` (security, OpenAPI, RestClient, …)  
-- **`shared`** — `api` (e.g. `ApiResponse`), `exception` (`GlobalExceptionHandler`), system controllers  
-
-Dependency rule: `controller` → `service` → `domain` ← `repository` (DIP via repository interfaces).
+Dependency rule: `infrastructure` → `application`/`port`/`domain`/`shared` (DIP via interfaces), plus acyclic module DAG enforced by `BackendLayerRulesTest`. See [ADR 0003](../adr/0003-modular-monolith-clean-architecture.md) and [Backend coding rules](../rules/backend.md).
 
 ## Frontend structure
 

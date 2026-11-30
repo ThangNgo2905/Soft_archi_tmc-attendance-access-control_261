@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR 0003](./0003-modular-monolith-clean-architecture.md) (M2 migrated the Core Backend from Classic Layered `features.*` to a Clean Architecture Modular Monolith aligned with the Edge Kiosk architecture).
 
 ## Context
 
